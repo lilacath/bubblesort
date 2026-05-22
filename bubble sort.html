@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Bubble Sort Lilac</title>
+
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #f5f3ff, #faf5ff);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    color: #6b21a8;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+
+  .card {
+    background: #ffffffcc;
+    backdrop-filter: blur(10px);
+    padding: 30px;
+    border-radius: 20px;
+    width: 420px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+  }
+
+  .numbers {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 25px 0;
+  }
+
+  .num {
+    width: 45px;
+    height: 45px;
+    line-height: 45px;
+    background: #e9d5ff;
+    border-radius: 12px;
+    font-weight: 700;
+  }
+
+  .highlight { background: #ddd6fe; transform: scale(1.15); }
+
+  .btn {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 12px;
+    background: #ddd6fe;
+    color: #6b21a8;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .btn:hover { background: #c4b5fd; }
+
+  #restart {
+    display: none;
+    margin-top: 20px;
+    font-size: 20px;      /* tombol lebih besar */
+    padding: 15px 35px;   /* diperbesar */
+  }
+
+  #score {
+    margin-top: 10px;
+    font-weight: 700;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Bubble Sort 💜</h1>
+
+<div class="card">
+  <p>Pilih apakah perlu ditukar</p>
+
+  <div class="numbers" id="numbers"></div>
+  <div id="question"></div>
+
+  <button class="btn action" onclick="answer(true)">Tukar</button>
+  <button class="btn action" onclick="answer(false)">Tidak</button>
+
+  <div id="status"></div>
+  <div id="score"></div>
+
+  <button class="btn" id="restart" onclick="restartGame()">Try Again</button>
+</div>
+
+<script>
+let arr = [];
+let i = 0;
+let pass = 0;
+
+// SCORE SYSTEM
+let totalStep = 0;
+let correctStep = 0;
+
+// angka unik
+function generateArray() {
+  let set = new Set();
+  while (set.size < 6) {
+    set.add(Math.floor(Math.random() * 50));
+  }
+  arr = Array.from(set);
+}
+
+function renderArray() {
+  const container = document.getElementById("numbers");
+  container.innerHTML = "";
+
+  arr.forEach((num, index) => {
+    const div = document.createElement("div");
+    div.className = "num";
+
+    if (index === i || index === i+1) {
+      div.classList.add("highlight");
+    }
+
+    div.innerText = num;
+    container.appendChild(div);
+  });
+}
+
+function showStep() {
+  if (pass >= arr.length - 1) {
+    document.getElementById("question").innerText = "Selesai ✨";
+    document.getElementById("status").innerText = "";
+
+    let scoreText = `${correctStep}/${totalStep} langkah benar`;
+    document.getElementById("score").innerText = "Skor kamu: " + scoreText;
+
+    renderArray();
+
+    document.querySelectorAll(".action").forEach(btn => btn.style.display = "none");
+    document.getElementById("restart").style.display = "inline-block";
+    return;
+  }
+
+  if (i >= arr.length - 1 - pass) {
+    i = 0;
+    pass++;
+  }
+
+  renderArray();
+
+  document.getElementById("question").innerText =
+    `Bandingkan ${arr[i]} dan ${arr[i+1]}`;
+}
+
+function answer(choice) {
+  let shouldSwap = arr[i] > arr[i+1];
+  const status = document.getElementById("status");
+
+  totalStep++;
+
+  if (choice === shouldSwap) {
+    status.innerText = "✔ Benar";
+    correctStep++;
+  } else {
+    status.innerText = "✖ Salah";
+  }
+
+  if (shouldSwap) {
+    [arr[i], arr[i+1]] = [arr[i+1], arr[i]];
+  }
+
+  i++;
+  setTimeout(showStep, 500);
+}
+
+function restartGame() {
+  i = 0;
+  pass = 0;
+
+  totalStep = 0;
+  correctStep = 0;
+
+  document.getElementById("status").innerText = "";
+  document.getElementById("score").innerText = "";
+  document.getElementById("restart").style.display = "none";
+
+  document.querySelectorAll(".action").forEach(btn => btn.style.display = "inline-block");
+
+  generateArray();
+  showStep();
+}
+
+generateArray();
+showStep();
+</script>
+
+</body>
+</html>
